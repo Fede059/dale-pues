@@ -52,6 +52,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(8px)}dialog[open]{animati
 <h2>¿Qué quieres entrenar hoy?</h2><div class="row" id="grupos"></div>
 <h2>¿Cuál es tu nivel?</h2><div class="row" id="niveles"></div>
 <div class="panel"><div id="aro"></div><div><b id="avance"></b><p id="guia"></p></div></div><ul id="rutina"></ul>
+<button class="full" id="reiniciar">Reiniciar conteo de hoy</button>
 <button class="main full" id="hecho">Finalizar entrenamiento</button>
 <p>Antes: 5 a 10 minutos de calentamiento. Usa un peso que controles. Si sientes dolor punzante, mareo o dolor en el pecho, detente. Si tienes una lesión o condición médica, consulta antes de entrenar.</p>
 </section>
@@ -204,5 +205,11 @@ function figura(n){const d=P[M[n]];if(!d)return"";const f=d.includes(" f"),[A,B]
  return`<svg viewBox="0 0 100 100" role="img" aria-label="Movimiento de ${n}" fill="none" stroke="#f4f6ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${lado}${f?`<g transform="matrix(-1 0 0 1 100 0)">${lado}</g>`:""}${punto(0,7,"#f4f6ee")}</svg>`}
 $("resumen7").onclick=()=>{let dias=0,series=0,agua=0,na=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const x=db[clave(d.getFullYear(),d.getMonth(),d.getDate())];if(!x)continue;if(entreno(x))dias++;series+=Object.values(x.series||{}).reduce((t,z)=>t+z.length,0);if(+x.agua){agua+=+x.agua;na++}}
  $("semanal").textContent="Últimos 7 días: entrenaste "+dias+" día(s) y marcaste "+series+" series."+(na?" Promedio de agua anotada: "+(agua/na).toFixed(1)+" vasos.":"")+"\n"+(dias===0?"Empieza con un día esta semana. ¡Dale pues!":dias<3?"Buen comienzo. Si puedes, suma otro día.":"¡Buena constancia! Deja también días de descanso.")};
+let seguro=0;
+$("reiniciar").onclick=()=>{const b=$("reiniciar"),normal="Reiniciar conteo de hoy";
+ if(!seguro){b.textContent="Toca otra vez para borrar las series de esta rutina";seguro=setTimeout(()=>{seguro=0;b.textContent=normal},4000);return}
+ clearTimeout(seguro);seguro=0;b.textContent=normal;
+ const x=dia();[...G[sg][0],...G[sg][1]].forEach(e=>delete x.series?.[e.split("|")[0]]);
+ clearInterval(crono);inicio=0;$("tiempo").textContent="0:00";parar();save();rutina();pintar()};
 rutina();
 </script></body></html>
