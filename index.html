@@ -42,11 +42,19 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(8px)}dialog[open]{animati
 #rutina .top input{width:76px;height:44px;background:#2a2a2a}
 .ver{margin-top:10px;font-size:.9rem;padding:8px 14px}.dibujo svg{display:block;width:180px;max-width:100%;margin:10px auto 0;background:#242424;border-radius:16px;padding:8px}
 [data-ai],.ai{display:none!important}
+#chat .ai{display:block!important}#chat .yo{margin:10px 0 0 40px;padding:12px 14px;border-radius:20px;background:var(--lime);color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}nav button{font-size:.82rem;padding:12px 2px}
 </style></head><body><main>
 <h1>DALE PUES</h1><div class="mola"></div>
 <p>Tu entrenamiento y tu comida, a lo panameño.</p>
-<nav><button data-t="entrenar" aria-pressed="true">Entrenar</button><button data-t="diario">Bitácora</button><button data-t="comida">Comida</button><button data-t="hist">Calendario</button></nav>
+<nav><button data-t="entrenar" aria-pressed="true">Entrenar</button><button data-t="diario">Bitácora</button><button data-t="comida">Comida</button><button data-t="hist">Calendario</button><button data-t="coach">Coach</button></nav>
 
+<section id="coach" hidden>
+<h2>Tu coach con IA</h2>
+<p>Pregúntame sobre rutinas y ejercicios. Puedo equivocarme y no reemplazo a un entrenador ni a un médico. No escribas datos personales.</p>
+<div id="chat" aria-live="polite"><div class="ai">¡Dale pues! ¿Qué quieres saber para entrenar hoy?</div></div>
+<label for="preg">Tu pregunta</label><textarea id="preg" rows="2" maxlength="500" placeholder="¿Cómo hago bien el remo?"></textarea>
+<button class="main full" id="enviar">Preguntar</button>
+</section>
 <section id="entrenar">
 <div class="top"><h2>Entrenamiento</h2><b id="tiempo">0:00</b></div>
 <h2>¿Qué quieres entrenar hoy?</h2><div class="row" id="grupos"></div>
@@ -211,5 +219,15 @@ $("reiniciar").onclick=()=>{const b=$("reiniciar"),normal="Reiniciar conteo de h
  clearTimeout(seguro);seguro=0;b.textContent=normal;
  const x=dia();[...G[sg][0],...G[sg][1]].forEach(e=>delete x.series?.[e.split("|")[0]]);
  clearInterval(crono);inicio=0;$("tiempo").textContent="0:00";parar();save();rutina();pintar()};
+const COACH="https://shrill-waterfall-1c0e.federicolamela94.workers.dev/";
+const hilo=[];
+$("enviar").onclick=async()=>{const t=$("preg").value.trim(),b=$("enviar");if(!t||b.disabled)return;
+ const pon=(c,x)=>{const e=document.createElement("div");e.className=c;e.textContent=x;$("chat").append(e);e.scrollIntoView({block:"nearest"});return e};
+ pon("yo",t);$("preg").value="";b.disabled=true;const r=pon("ai","El coach está pensando…");
+ const mensajes=[...hilo,{role:"user",content:t}].slice(-6);
+ try{const res=await fetch(COACH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mensajes})}),d=await res.json();
+  if(!res.ok||!d.texto)throw 0;r.textContent=d.texto;hilo.push({role:"user",content:t},{role:"assistant",content:d.texto})}
+ catch(e){r.textContent="El coach no está disponible ahora. Intenta más tarde.";$("preg").value=t}
+ b.disabled=false};
 rutina();
 </script></body></html>
